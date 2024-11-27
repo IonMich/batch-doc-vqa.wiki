@@ -1,6 +1,7 @@
 # Task: Extract handwritten digits from row table
 
 When extracting information from a scanned form one regularly encounters tabular rows where each table cell contains a single character. For example, in a university class, scanned quizzes from a university class might contain a row of cell where the student writes their university ID. Here is an example of how that could look like:
+<img width="1075" alt="quiz_jeff" src="https://github.com/user-attachments/assets/34fc0a2a-846e-4db0-8286-a533ecca1a32">
 
 In a standard OCR pipeline one would
 - first apply a detection pipeline to find the location of each digit, 
@@ -15,9 +16,22 @@ With the advent of capable vision-capable LLMs there is now a possibility to per
 
 # LLM pipeline
 
-The creation of the pipeline is not yet fully optimized. We use the Ollama API, as it is one of the few transformer LLM implementations that support the LLama-3.2 11B Vision model (as of November 2024) - one of the most capable open-source models. We use a lower than default `top_k` parameter (10 instead of 40), in order to reduce creativity. We keep the temperature at 1 in order to do multi-shot inference, although this choice should be further tested. We enforce a JSON format in the output, but we don't yet enforce a specific JSON schema. We base our pipeline on the hypothesis that the frequency of appearance of a response should be a good proxy of each accuracy.
+The creation of the pipeline is not yet fully optimized. We use the Ollama API, as it is one of the few transformer LLM implementations that support the LLama-3.2 11B Vision model (as of November 2024) - one of the most capable open-source models. We use a lower than default `top_k` parameter (10 instead of 40), in order to reduce creativity. We keep the temperature at 1 in order to do multi-shot inference, although this choice should be further tested. We enforce a JSON format in the output, but we don't yet enforce a specific JSON schema. We base our pipeline on the hypothesis that the frequency of appearance of a response should be a good proxy of each accuracy. We perform multi-shot inference, with 150 generated sampled outputs per image and we use these to construct the digit frequencies at each position. The system message explains the format of the table and the user message contains only the image.
 
 # Comparison of Probability Calibration
 
-# Issues 
+A good practical introduction to probability calibration can be found in the scikit-learn documentation, [here](https://scikit-learn.org/1.5/modules/calibration.html).
 
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/calibration_curves.png]]
+
+Due to the small number of examples in the dataset (256 10-way multi-class inferences of digits 0-9), there is significant variance in each histogram point in the calibration curve. We see that the OpenCV+CNN pipeline has better calibration, i.e. it is closer to the `x=y` diagonal compared to the Llama-3.2 pipeline. In the following histograms we also see that the OpenCV+CNN pipeline performs more confident predictions, i.e. the peak near `prob=1` is stronger.
+
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/max_prob_hist_opencv-cnn.png]]
+
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/max_prob_hist_llama3.2-vision.png]]
+
+# Issues and possible improvements
+
+The main issue currently of the LLM pipeline is that it is many orders of magnitude slower than the OpenCV+CNN pipeline. While extracting the probabilities with OpenCV+CNN takes approximately 0.01-0.1 seconds per document on an M2 MacBook with 16GB of memory, performing multi-shot learning with N=150 takes approximately 10 minutes per document (about 4 seconds per sampled output, plus 1-2 minutes initially to process the image). By enforcing a JSON schema it might be possible to extract the inferred probabilities for each digit position from a single output, and avoid multi-shot inference all together. It might also be possible to reduce the cost of inference by cropping or reducing the resolution of the image (currently set to 300 dpi). Additionally, without an enforced response format, a non-negligible percentage of the outputs have to be discarded, e.g. because they are an empty string or non-numeric.
+
+It is also not clear how exactly OpenCV calculates and/or stores/reuses/caches the image embeddings. Since the chat history is not added to the chat context, one would expect naively that the inference cost would be identical for all sampled outputs. Instead there is a noticeable warmup time for each image, which implies that the image is somehow cached. Further optimization might be possible if this aspect is clarified.
