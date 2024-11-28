@@ -21,11 +21,11 @@ The creation of the pipeline is not yet fully optimized. We use the Ollama API, 
 # Comparison of Probability Calibration
 
 Here are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9):
-|              |   OpenCV+CNN |   Llama3.2-Vision 11B |
-|:-------------|-------------:|----------------------:|
-| top1_correct |     0.851562 |              0.933594 |
-| top2_correct |     0.90625  |              0.964844 |
-| top3_correct |     0.941406 |              0.984375 |
+|              | OpenCV+CNN   | Llama3.2-Vision 11B   |
+|:-------------|:-------------|:----------------------|
+| top1_correct | 85.16%       | 93.36%                |
+| top2_correct | 90.62%       | 96.48%                |
+| top3_correct | 94.14%       | 98.44%                |
 
 A good practical introduction to probability calibration can be found in the scikit-learn documentation, [here](https://scikit-learn.org/1.5/modules/calibration.html).
 
