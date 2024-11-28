@@ -20,7 +20,7 @@ The creation of the pipeline is not yet fully optimized. We use the Ollama API, 
 
 # Comparison of Probability Calibration
 
-Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9). Additionally, we show the percentage of IDs found. We define as a confident detection one where `log(Prob[ID == correct_ID]) = 3 - ID_length`, i.e. the combined inferred probability of the `ID_length`-digit ID is `10**3` times greater than the random probability of `10**{-ID_length}`.
+Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of IDs confidently detected. We define as a confident detection one where `log(Prob[ID == correct_ID]) = 3 - ID_length`, i.e. the combined inferred probability of the `ID_length`-digit ID is `10**3` times greater than the random probability of `10**{-ID_length}`.
 |              | OpenCV+CNN   | Llama3.2-Vision 11B   |
 |:-------------|:-------------|:----------------------|
 | top1_correct | 85.16%       | 93.36%                |
