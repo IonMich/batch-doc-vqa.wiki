@@ -27,6 +27,7 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 | top2_correct | 90.62%       | 96.48%                |
 | top3_correct | 94.14%       | 98.44%                |
 | IDs detect   | 90.62%       | 100.00%               |
+| Runtime      | ~ 1 second   | ~ 5 hours             |
 
 
 
