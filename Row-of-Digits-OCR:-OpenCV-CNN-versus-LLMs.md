@@ -35,6 +35,8 @@ We used the Ollama API, as it is one of the few transformer LLM implementations 
 Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of IDs confidently detected. 
 |              | OpenCV+CNN     | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
 |:-------------|:---------------|:------------------------------|:----------------------|
+| # samples    | 1              | 1                             | 150                   |
+| logits       | Yes            | No                            | No (but inferred)     |
 | digit_top1   | 85.16%         | ?                             | 93.36%                |
 | digit_top2   | 90.62%         | N/A                           | 96.48%                |
 | digit_top3   | 94.14%         | N/A                           | 98.44%                |
