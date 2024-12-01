@@ -38,6 +38,7 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 | top1_correct | 85.16%       | ?                             | 93.36%                |
 | top2_correct | 90.62%       | N/A                           | 96.48%                |
 | top3_correct | 94.14%       | N/A                           | 98.44%                |
+| Type         | ID           | Name + ID                     | ID                    |
 | Docs detected| 90.62%       | 100.00%                       | 100.00%               |
 | Runtime      | ~ 1 second   | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
