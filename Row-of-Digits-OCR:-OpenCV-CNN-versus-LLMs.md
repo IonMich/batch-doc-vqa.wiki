@@ -35,9 +35,9 @@ We used the Ollama API, as it is one of the few transformer LLM implementations 
 Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of IDs confidently detected. 
 |              | OpenCV+CNN   | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
 |:-------------|:-------------|:------------------------------|:----------------------|
-| top1_correct | 85.16%       | ?                             | 93.36%                |
-| top2_correct | 90.62%       | N/A                           | 96.48%                |
-| top3_correct | 94.14%       | N/A                           | 98.44%                |
+| digit_top1   | 85.16%       | ?                             | 93.36%                |
+| digit_top2   | 90.62%       | N/A                           | 96.48%                |
+| digit_top3   | 94.14%       | N/A                           | 98.44%                |
 | Type         | ID           | Name + ID                     | ID                    |
 | Docs detected| 90.62%       | 100.00%                       | 100.00%               |
 | Runtime      | ~ 1 second   | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
