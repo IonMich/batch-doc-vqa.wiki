@@ -33,13 +33,13 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 
 A good practical introduction to probability calibration can be found in the scikit-learn documentation, [here](https://scikit-learn.org/1.5/modules/calibration.html).
 
-[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/calibration_curves.png]]
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/calibration_curves.png]]
 
 Due to the small number of examples in the dataset, there is significant variance in each histogram point in the calibration curve. We see that the OpenCV+CNN pipeline has better calibration, i.e. it is closer to the `x=y` diagonal compared to the Llama-3.2 pipeline. In the following histograms we also see that the OpenCV+CNN pipeline performs more confident predictions, i.e. the peak near `prob=1` is stronger.
 
-[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/max_prob_hist_opencv-cnn.png]]
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/max_prob_hist_opencv-cnn.png]]
 
-[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/max_prob_hist_llama3.2-vision.png]]
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/max_prob_hist_llama3.2-vision.png]]
 
 # Issues and possible improvements
 
