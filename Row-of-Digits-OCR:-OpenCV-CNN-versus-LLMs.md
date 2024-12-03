@@ -23,12 +23,34 @@ We use the `outlines` library as it provides powerful API to enforce a particula
 
 $$ \mathrm{confident\ detection} = (d_\mathrm{ID,min}=0)\ \mathrm{or}\ (d_\mathrm{ID,min} \le 2\ \mathrm{and}\ d_\mathrm{name,min} = 0) $$
 
+We run our pipeline and we get 100% identification success. In order to verify that our heuristic detection rule was based on a sane probabilistic analysis, we plot histograms of the Levenshtein distance between the LLM extracted IDs and all test IDs. We do the same for the last names. With 32 documents, each with two pages of interest (page 1 contains handwritten names and page 3 contains both handwritten names and handwritten IDs) and 32 students we get 2048 (= 32*2*32) distances for IDs and 2048 distances for last names.
+
+Here is the Levenshtein distance probability density for strings of length 8 and a vocabulary size of 10:
+
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/levenshtein_distance_8_10_1000000.png]]
+
+And below are the counts we get between each LLM ID and each test ID.
+
+> [!NOTE]  
+> The expected number of $d \le 2$ for 2048 distance pairs due to random chance is 0.0028% * 2048 = 0.056. Accidentally in our dataset two consecutive submissions were mistakenly given the same 8-digit ID (which will never be the case in practice when the 8-digit IDs are generated randomly). These 2 erroneous pages give an extra 2 detections and raise the count of $d \le 2$ from the expected 32 to 34. A robust system should mark these submissions for manual review, or use additionally the Last Name Levenshtein distances.
+
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/hist_llm_ID_leven_distances.png]]
+
+Overall the distribution matches our expectations. The correct pairs document-student all ended up having a Levenshtein distance less than two. In practice for large collections of documents and handwritten IDs this will not be the case due to human error or omissions. These cases should be marked for manual review or use additional attributes of the document.
+
+A Monte Carlo simulation of last name distances would be more complicated, as it would require a corpus of last names. Nevertheless, we plot a histogram of our counts of LLM-testdata Levenshtein distances. Again we see a clear separation between the bulk of the distribution and the correct identification.
+
+> [!NOTE]  
+> The last names appear both in page 1 and in page 3, so the expected number of confident pairings is approximately `2 * 32` = 64. However, the last names in our dataset are those of the first 32 US presidents. In those there are 3 pairs of presidents that are relatives and share the last name. This introduces approximately `3 * 2 * 2` = 12 spurious small distances. In a usual dataset, the last name coincidence rate will probably be much lower than 10%. So we should expect the confident pairings to be about `64 + 12` = 76. We get a little bit less than that because some names are not written in the standard form `First Last`. 
+
+[[https://github.com/IonMich/batch-doc-vqa/blob/main/tests/output/public/hist_llm_lastname_leven_distances.png]]
+
 ## LLM Pipeline 2: Ollama + LLama-3.2 11B Vision
 
 > [!NOTE]  
 > This pipeline is painfully slow, but it allows one to generate probabilities for each digit. The calibration of these probabilities is discussed below.
 
-We used the Ollama API, as it is one of the few transformer LLM implementations that supports the LLama-3.2 11B Vision model (as of November 2024) - one of the most capable open-source models. We used a lower than default `top_k` parameter (10 instead of 40), in order to reduce creativity. We keep the temperature at 1 in order to do multi-shot inference, although this choice should be further tested. We enforce a JSON format in the output, but we don't yet enforce a specific JSON schema. We base our pipeline on the hypothesis that the frequency of appearance of a response should be a good proxy of each accuracy. We perform multi-shot inference, with 150 generated sampled outputs per image and we use these to construct the digit frequencies at each position. The system message explains the format of the table and the user message contains only the image. Here we define as a confident detection one where `log(Prob[ID == correct_ID]) = 3 - ID_length`, i.e. the combined inferred probability of the `ID_length`-digit ID is `10**3` times greater than the random probability of `10**{-ID_length}`.
+Here we use the Ollama API, as it is one of the few transformer LLM implementations that supports the LLama-3.2 11B Vision model (as of November 2024) - one of the most capable open-source models. We used a lower than default `top_k` parameter (10 instead of 40), in order to reduce creativity. We keep the temperature at 1 in order to do multi-shot inference, although this choice should be further tested. We enforce a JSON format in the output, but we don't yet enforce a specific JSON schema. We base our pipeline on the hypothesis that the frequency of appearance of a response should be a good proxy of each accuracy. We perform multi-shot inference, with 150 generated sampled outputs per image and we use these to construct the digit frequencies at each position. The system message explains the format of the table and the user message contains only the image. Here we define as a confident detection one where `log(Prob[ID == correct_ID]) = 3 - ID_length`, i.e. the combined inferred probability of the `ID_length`-digit ID is `10**3` times greater than the random probability of `10**{-ID_length}`.
 
 ## Summary
 
