@@ -55,10 +55,11 @@ Here we use the Ollama API, as it is one of the few transformer LLM implementati
 ## Summary
 
 Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of documents confidently detected based on the detection heuristics defined above. 
-|                         | OpenCV+CNN     | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
+|                         | OpenCV+CNN     | outlines + Vision LLM         | Vision LLM + prob estimatiion   |
 |:------------------------|:---------------|:------------------------------|:----------------------|
+| LLM model               | N/A            | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
 | # samples               | 1              | 1                             | 150                   |
-| logits                  | Yes            | No                            | No (but inferred)     |
+| logits                  | Yes            | No                            | No (but inferred from frequency)|
 | digit_top1              | 85.16%         | 95.31%                        | 93.36%                |
 | digit_top2              | 90.62%         | N/A                           | 96.48%                |
 | digit_top3              | 94.14%         | N/A                           | 98.44%                |
