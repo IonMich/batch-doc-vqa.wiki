@@ -55,16 +55,17 @@ Here we use the Ollama API, as it is one of the few transformer LLM implementati
 ## Summary
 
 Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of documents confidently detected based on the detection heuristics defined above. 
-|              | OpenCV+CNN     | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
-|:-------------|:---------------|:------------------------------|:----------------------|
-| # samples    | 1              | 1                             | 150                   |
-| logits       | Yes            | No                            | No (but inferred)     |
-| digit_top1   | 85.16%         | ?                             | 93.36%                |
-| digit_top2   | 90.62%         | N/A                           | 96.48%                |
-| digit_top3   | 94.14%         | N/A                           | 98.44%                |
-| Detect Type  | ID (1)         | LastName (2) + ID (1)         | ID (1)                |
-| Docs detected| 90.62% (29/32) | 100.00% (32/32)               | 100.00% (32/32)       |
-| Runtime      | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
+|                         | OpenCV+CNN     | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
+|:------------------------|:---------------|:------------------------------|:----------------------|
+| # samples               | 1              | 1                             | 150                   |
+| logits                  | Yes            | No                            | No (but inferred)     |
+| digit_top1              | 85.16%         | 95.31%                        | 93.36%                |
+| digit_top2              | 90.62%         | N/A                           | 96.48%                |
+| digit_top3              | 94.14%         | N/A                           | 98.44%                |
+| Detect Type             | ID (1)         | LastName (2) + ID (1)         | ID (1)                |
+| ID Avg $d_\mathrm{Lev}$ | ?              | 0.2188                        | ?                     |
+| Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 100.00% (32/32)       |
+| Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
 # Comparison of Probability Calibration
 
