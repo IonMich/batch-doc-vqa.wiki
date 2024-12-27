@@ -60,13 +60,13 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 | LLM model               | N/A            | outlines + Qwen2-VL-2B        | outlines + SmolVLM            | Llama3.2-Vision 11B   |
 | # samples               | 1              | 1                             | 1                             | 150                   |
 | logits                  | Yes            | No                            | No                            | No (but inferred from frequency)|
-| digit_top1              | 85.16%         | 95.31%                        | 68.35%                        | 93.36%                |
+| digit_top1              | 85.16%         | 96.88%                        | 68.35%                        | 93.36%                |
 | digit_top2              | 90.62%         | N/A                           | N/A                           | 96.48%                |
 | digit_top3              | 94.14%         | N/A                           | N/A                           | 98.44%                |
 | 8-digit id_top1         | N/A            | 84.38%                        | 53.13%                        | ?                     |
 | lastname_top1           | N/A            | 100%                          | 93.75%                        | ?                     |
 | Detect Type             | ID (1)         | LastName (2) + ID (1)         | LastName (2) + ID (1)         | ID (1)                |
-| ID Avg $d_\mathrm{Lev}$ | ?              | 0.2188                        | 2.3750                        | ?                     |
+| ID Avg $d_\mathrm{Lev}$ | ?              | 0.1875                        | 2.3750                        | ?                     |
 | Lastname Avg $d_\mathrm{Lev}$ | N/A      | 0.0000                        | 0.0938                        | ?                     |
 | Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
 | Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
