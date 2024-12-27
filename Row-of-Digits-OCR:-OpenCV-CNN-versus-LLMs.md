@@ -55,18 +55,21 @@ Here we use the Ollama API, as it is one of the few transformer LLM implementati
 ## Summary
 
 Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of documents confidently detected based on the detection heuristics defined above. 
-|                         | OpenCV+CNN     | outlines + Vision LLM         | Vision LLM + prob estimatiion   |
-|:------------------------|:---------------|:------------------------------|:----------------------|
-| LLM model               | N/A            | outlines + Qwen2-VL-2B        | Llama3.2-Vision 11B   |
-| # samples               | 1              | 1                             | 150                   |
-| logits                  | Yes            | No                            | No (but inferred from frequency)|
-| digit_top1              | 85.16%         | 95.31%                        | 93.36%                |
-| digit_top2              | 90.62%         | N/A                           | 96.48%                |
-| digit_top3              | 94.14%         | N/A                           | 98.44%                |
-| Detect Type             | ID (1)         | LastName (2) + ID (1)         | ID (1)                |
-| ID Avg $d_\mathrm{Lev}$ | ?              | 0.2188                        | ?                     |
-| Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 100.00% (32/32)       |
-| Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
+|                         | OpenCV+CNN     | outlines + Vision LLM         | outlines + Vision LLM         | Vision LLM + prob estimatiion   |
+|:------------------------|:---------------|:------------------------------|:------------------------------|:----------------------|
+| LLM model               | N/A            | outlines + Qwen2-VL-2B        | outlines + SmolVLM            | Llama3.2-Vision 11B   |
+| # samples               | 1              | 1                             | 1                             | 150                   |
+| logits                  | Yes            | No                            | No                            | No (but inferred from frequency)|
+| digit_top1              | 85.16%         | 95.31%                        | 68.35%                        | 93.36%                |
+| digit_top2              | 90.62%         | N/A                           | N/A                           | 96.48%                |
+| digit_top3              | 94.14%         | N/A                           | N/A                           | 98.44%                |
+| 8-digit id_top1         | N/A            | 84.38%                        | 53.13%                        | ?                     |
+| lastname_top1           | N/A            | 100%                          | 93.75%                        | ?                     |
+| Detect Type             | ID (1)         | LastName (2) + ID (1)         | LastName (2) + ID (1)         | ID (1)                |
+| ID Avg $d_\mathrm{Lev}$ | ?              | 0.2188                        | 2.3750                        | ?                     |
+| Lastname Avg $d_\mathrm{Lev}$ | ?        | 0.0000                        | 0.0938                        | ?                     |
+| Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
+| Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
 # Comparison of Probability Calibration
 
