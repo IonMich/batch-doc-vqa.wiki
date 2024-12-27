@@ -67,7 +67,7 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 | lastname_top1           | N/A            | 100%                          | 93.75%                        | ?                     |
 | Detect Type             | ID (1)         | LastName (2) + ID (1)         | LastName (2) + ID (1)         | ID (1)                |
 | ID Avg $d_\mathrm{Lev}$ | ?              | 0.2188                        | 2.3750                        | ?                     |
-| Lastname Avg $d_\mathrm{Lev}$ | ?        | 0.0000                        | 0.0938                        | ?                     |
+| Lastname Avg $d_\mathrm{Lev}$ | N/A      | 0.0000                        | 0.0938                        | ?                     |
 | Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
 | Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
