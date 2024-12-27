@@ -17,6 +17,25 @@ With the advent of capable vision-capable LLMs there is now a possibility to per
 
 # LLM pipelines
 
+## Summary
+
+Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of documents confidently detected based on the detection heuristics defined above. 
+|                         | OpenCV+CNN     | outlines + Vision LLM         | outlines + Vision LLM         | Vision LLM + prob estimatiion   |
+|:------------------------|:---------------|:------------------------------|:------------------------------|:----------------------|
+| LLM model               | N/A            | outlines + Qwen2-VL-2B-Instruct| outlines + SmolVLM           | Llama3.2-Vision 11B   |
+| # samples               | 1              | 1                             | 1                             | 150                   |
+| logits                  | Yes            | No                            | No                            | No (but inferred from frequency)|
+| digit_top1              | 85.16%         | 98.44%                        | 68.35%                        | 93.36%                |
+| digit_top2              | 90.62%         | N/A                           | N/A                           | 96.48%                |
+| digit_top3              | 94.14%         | N/A                           | N/A                           | 98.44%                |
+| 8-digit id_top1         | N/A            | 90.63%                        | 53.13%                        | ?                     |
+| lastname_top1           | N/A            | 100%                          | 93.75%                        | ?                     |
+| Detect Type             | ID (1)         | LastName (2) + ID (1)         | LastName (2) + ID (1)         | ID (1)                |
+| ID Avg $d_\mathrm{Lev}$ | ?              | 0.1250                        | 2.3750                        | ?                     |
+| Lastname Avg $d_\mathrm{Lev}$ | N/A      | 0.0000                        | 0.0938                        | ?                     |
+| Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
+| Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
+
 ## LLM Pipeline 1: Outlines + Qwen2-VL-2B (AWQ)
 
 We use the `outlines` library as it provides powerful API to enforce a particular JSON schema to the LLM response and we use the `transformers` library as the Vision LLM backbone, since the Qwen2-VL-2B model page on HuggingFace has extended [instructions](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct-AWQ) for usage within this framework. This pipeline works by generating a single response for the Name and University ID that it identifies on the page. For the comparison of LLM-generated IDs and true student IDs we calculate the edit distance (specifically the [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance)). Using Monte Carlo simulations we verify that for randomly generated 8-digit IDs, the probability that the Levenshtein distance is exactly zero (perfect match) is effectively zero (less than one in a billion). We classify $d_\mathrm{Lev}==0$ as a confident detection. Additionally, we note that the probability that the edit distance is less than or equal to 2 is very small (about 1 per 50,000). Therefore when the identified _last name_ matches exactly a student _last name_ and _simultaneously_ the 8-digit IDs differ by $d_\mathrm{Lev} \le 2$, we classify this also as a confident detection. If the name or the UFID appear in multiple pages we calculate the minimum Levenshtein distances, $d_\mathrm{ID,min}$ and $d_\mathrm{name,min}$, across all images for each student. Overall, we define:
@@ -51,25 +70,6 @@ A Monte Carlo simulation of last name distances would be more complicated, as it
 > This pipeline is painfully slow, but it allows one to generate probabilities for each digit. The calibration of these probabilities is discussed below.
 
 Here we use the Ollama API, as it is one of the few transformer LLM implementations that supports the LLama-3.2 11B Vision model (as of November 2024) - one of the most capable open-source models. We used a lower than default `top_k` parameter (10 instead of 40), in order to reduce creativity. We keep the temperature at 1 in order to do multi-shot inference, although this choice should be further tested. We enforce a JSON format in the output, but we don't yet enforce a specific JSON schema. We base our pipeline on the hypothesis that the frequency of appearance of a response should be a good proxy of each accuracy. We perform multi-shot inference, with 150 generated sampled outputs per image and we use these to construct the digit frequencies at each position. The system message explains the format of the table and the user message contains only the image. Here we define as a confident detection one where `log(Prob[ID == correct_ID]) = 3 - ID_length`, i.e. the combined inferred probability of the `ID_length`-digit ID is `10**3` times greater than the random probability of `10**{-ID_length}`.
-
-## Summary
-
-Below are the results when we compare the top-k accuracy at a digit level (256 10-way multi-class inferences of digits 0-9) for the 32 pages containing IDs. Additionally, we show the percentage of documents confidently detected based on the detection heuristics defined above. 
-|                         | OpenCV+CNN     | outlines + Vision LLM         | outlines + Vision LLM         | Vision LLM + prob estimatiion   |
-|:------------------------|:---------------|:------------------------------|:------------------------------|:----------------------|
-| LLM model               | N/A            | outlines + Qwen2-VL-2B-Instruct| outlines + SmolVLM           | Llama3.2-Vision 11B   |
-| # samples               | 1              | 1                             | 1                             | 150                   |
-| logits                  | Yes            | No                            | No                            | No (but inferred from frequency)|
-| digit_top1              | 85.16%         | 98.44%                        | 68.35%                        | 93.36%                |
-| digit_top2              | 90.62%         | N/A                           | N/A                           | 96.48%                |
-| digit_top3              | 94.14%         | N/A                           | N/A                           | 98.44%                |
-| 8-digit id_top1         | N/A            | 90.63%                        | 53.13%                        | ?                     |
-| lastname_top1           | N/A            | 100%                          | 93.75%                        | ?                     |
-| Detect Type             | ID (1)         | LastName (2) + ID (1)         | LastName (2) + ID (1)         | ID (1)                |
-| ID Avg $d_\mathrm{Lev}$ | ?              | 0.1250                        | 2.3750                        | ?                     |
-| Lastname Avg $d_\mathrm{Lev}$ | N/A      | 0.0000                        | 0.0938                        | ?                     |
-| Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
-| Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
 # Comparison of Probability Calibration
 
