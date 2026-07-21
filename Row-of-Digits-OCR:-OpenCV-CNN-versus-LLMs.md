@@ -36,6 +36,10 @@ Below are the results when we compare the top-k accuracy at a digit level (256 1
 | Docs detected           | 90.62% (29/32) | 100.00% (32/32)               | 68.75% (22/32)                | 100.00% (32/32)       |
 | Runtime                 | ~ 1 second     | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 2 minutes (RTX 3060 Ti 8GB) | ~ 5 hours (M2 16GB)   |
 
+## Interactive benchmark explorer
+
+Explore the current cost-versus-accuracy results in the [interactive Pareto plot](https://ionmich.github.io/batch-doc-vqa/pareto.html). It supports organization filters, a Pareto-only view, color by organization, and organization-then-model inspection.
+
 ## LLM Pipeline 1: Outlines + Qwen2-VL-2B (AWQ)
 
 We use the `outlines` library as it provides powerful API to enforce a particular JSON schema to the LLM response and we use the `transformers` library as the Vision LLM backbone, since the Qwen2-VL-2B model page on HuggingFace has extended [instructions](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct-AWQ) for usage within this framework. This pipeline works by generating a single response for the Name and University ID that it identifies on the page. For the comparison of LLM-generated IDs and true student IDs we calculate the edit distance (specifically the [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance)). Using Monte Carlo simulations we verify that for randomly generated 8-digit IDs, the probability that the Levenshtein distance is exactly zero (perfect match) is effectively zero (less than one in a billion). We classify $d_\mathrm{Lev}==0$ as a confident detection. Additionally, we note that the probability that the edit distance is less than or equal to 2 is very small (about 1 per 50,000). Therefore when the identified _last name_ matches exactly a student _last name_ and _simultaneously_ the 8-digit IDs differ by $d_\mathrm{Lev} \le 2$, we classify this also as a confident detection. If the name or the UFID appear in multiple pages we calculate the minimum Levenshtein distances, $d_\mathrm{ID,min}$ and $d_\mathrm{name,min}$, across all images for each student. Overall, we define:
